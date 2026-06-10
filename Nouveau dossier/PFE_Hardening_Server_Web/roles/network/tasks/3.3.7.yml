@@ -1,0 +1,13 @@
+---
+- name: "3.3.7 | NETWORK | Activer reverse path filtering"
+  sysctl:
+    name: net.ipv4.conf.all.rp_filter
+    value: '1'
+    state: present
+    reload: yes
+- name: "3.3.7 | NETWORK | Activer reverse path filtering (default)"
+  sysctl:
+    name: net.ipv4.conf.default.rp_filter
+    value: '1'
+    state: present
+    reload: yes

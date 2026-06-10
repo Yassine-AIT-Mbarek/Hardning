@@ -1,0 +1,17 @@
+---
+- name: "5.3.1.3 | PAM | Installer libpam-pwquality"
+  apt:
+    name: libpam-pwquality
+    state: present
+
+- name: "5.3.3.2.2 | PAM | Définir longueur minimale password"
+  lineinfile:
+    path: /etc/security/pwquality.conf
+    regexp: '^#? ?minlen'
+    line: 'minlen = 14'
+
+- name: "5.3.3.2.6 | PAM | Activer dictionnaire password"
+  lineinfile:
+    path: /etc/security/pwquality.conf
+    regexp: '^#? ?dictcheck'
+    line: 'dictcheck = 1'

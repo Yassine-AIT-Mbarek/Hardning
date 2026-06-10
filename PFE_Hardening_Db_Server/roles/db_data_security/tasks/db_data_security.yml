@@ -1,0 +1,72 @@
+---
+# Rôle : db_data_security - Sécurité des données PostgreSQL
+# Permissions fichiers, chiffrement TLS, isolation répertoires de données
+
+# ─── Permissions fichiers de données ──────────────────────────────────────────
+
+- name: "DB_DATA | Créer répertoire de données PostgreSQL si absent"
+  file:
+    path: /var/lib/postgresql
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: '0700'
+
+- name: "DB_DATA | Restreindre permissions sur le répertoire de données PostgreSQL"
+  file:
+    path: /var/lib/postgresql
+    owner: postgres
+    group: postgres
+    mode: '0700'
+    recurse: yes
+
+- name: "DB_DATA | Restreindre permissions sur /etc/postgresql"
+  file:
+    path: /etc/postgresql
+    owner: postgres
+    group: postgres
+    mode: '0750'
+    recurse: yes
+  ignore_errors: true
+
+# ─── Chiffrement TLS des connexions ───────────────────────────────────────────
+
+- name: "DB_DATA | Créer répertoire SSL pour PostgreSQL"
+  file:
+    path: /etc/postgresql/ssl
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: '0700'
+
+- name: "DB_DATA | Générer clé privée SSL (self-signed pour démo)"
+  command: >
+    openssl req -new -x509 -days 365 -nodes
+    -subj "/CN=db-server/O=Organization/C=FR"
+    -keyout /etc/postgresql/ssl/server.key
+    -out /etc/postgresql/ssl/server.crt
+  args:
+    creates: /etc/postgresql/ssl/server.key
+
+- name: "DB_DATA | Permissions strictes sur la clé privée SSL"
+  file:
+    path: /etc/postgresql/ssl/server.key
+    owner: postgres
+    group: postgres
+    mode: '0600'
+
+- name: "DB_DATA | Permissions sur le certificat SSL"
+  file:
+    path: /etc/postgresql/ssl/server.crt
+    owner: postgres
+    group: postgres
+    mode: '0644'
+
+# ─── Isolation du home de postgres ────────────────────────────────────────────
+
+- name: "DB_DATA | Sécuriser le répertoire home de l'utilisateur postgres"
+  file:
+    path: /var/lib/postgresql
+    owner: postgres
+    group: postgres
+    mode: '0700'

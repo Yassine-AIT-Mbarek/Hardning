@@ -1,0 +1,7 @@
+---
+- name: "1.6.2 | BANNER | Configurer /etc/issue"
+  copy:
+    dest: /etc/issue
+    content: "Systeme securise - Acces autorise uniquement.
+"
+    mode: '0644'

@@ -1,0 +1,11 @@
+---
+# CIS 2.1.22 - Vérifier les ports ouverts (strictement nécessaires)
+# Sur un serveur DB : SSH (22) + PostgreSQL (5432) uniquement
+- name: "2.1.22 | DB_SYSTEM | Vérifier les ports en écoute"
+  shell: ss -tlnp
+  register: open_ports
+  changed_when: false
+
+- name: "2.1.22 | DB_SYSTEM | Afficher les ports ouverts détectés"
+  debug:
+    msg: "{{ open_ports.stdout_lines }}"

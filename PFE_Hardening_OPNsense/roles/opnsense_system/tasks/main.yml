@@ -1,0 +1,41 @@
+---
+# 1.1 Ensure SSH warning banner is configured
+- name: 1.1 Configure SSH warning banner text
+  copy:
+    dest: /etc/ssh/sshd_banner
+    content: "{{ opnsense_ssh_banner_text }}"
+    mode: '0644'
+
+- name: 1.1 Enable SSH banner in sshd_config
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?Banner'
+    line: 'Banner /etc/ssh/sshd_banner'
+  notify: restart sshd
+
+# 1.3 Ensure 'Message Of The Day (MOTD)' is set
+- name: 1.3 Configure MOTD
+  copy:
+    dest: /etc/motd
+    content: "{{ opnsense_motd_text }}"
+    mode: '0644'
+
+# 1.4 Ensure Hostname is set
+- name: 1.4 Set Hostname
+  command: "configctl system set hostname {{ opnsense_hostname }}"
+
+# 1.5 Ensure DNS server is configured
+- name: 1.5 Configure DNS servers
+  lineinfile:
+    path: /etc/resolv.conf
+    line: "nameserver {{ item }}"
+    create: yes
+  loop: "{{ opnsense_dns_servers }}"
+
+# 1.2 Ensure Backup count is set to 5 or more
+- name: 1.2 Ensure backup count is 5 or more (simulated via config XML)
+  lineinfile:
+    path: /conf/config.xml
+    regexp: '<backupcount>.*</backupcount>'
+    line: '    <backupcount>{{ opnsense_backup_count }}</backupcount>'
+    insertafter: '<syslog>'

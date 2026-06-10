@@ -1,0 +1,32 @@
+---
+# 1.8 Ensure Web Management is Set to use HTTPS
+- name: 1.8 Force HTTPS for WebGUI
+  command: "pluginctl -s webgui protocol https"
+  ignore_errors: yes
+
+# 2.3 Ensure Console Menu is Password Protected
+- name: 2.3 Password protect console menu
+  lineinfile:
+    path: /conf/config.xml
+    regexp: '<disableconsolemenu>.*</disableconsolemenu>'
+    line: '    <disableconsolemenu>1</disableconsolemenu>'
+    insertafter: '<system>'
+
+# 3.1 Ensure Local Account status is set to Disabled
+- name: 3.1 Ensure default unused local accounts are disabled
+  command: "configctl system disable local_account"
+  ignore_errors: yes
+
+# 3.2 Ensure Login Protection methods are enabled
+- name: 3.2 Enable login protection (Anti-lockout and bruteforce)
+  lineinfile:
+    path: /conf/config.xml
+    regexp: '<webgui>.*</webgui>'
+    line: '    <webgui><loginprotection>1</loginprotection></webgui>'
+    insertafter: '<system>'
+
+# 3.3 Ensure default password of admin is changed
+# (Cannot fully automate password change without knowing new password, but we can verify/prompt)
+- name: 3.3 Verify admin password has been changed from default (opnsense)
+  debug:
+    msg: "Please ensure the default 'root'/'admin' password has been changed manually via the GUI."

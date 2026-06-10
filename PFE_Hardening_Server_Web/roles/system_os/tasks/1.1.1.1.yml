@@ -1,0 +1,9 @@
+---
+- name: "1.1.1.1 | FILESYSTEM | Désactiver modules inutiles"
+  copy:
+    dest: "/etc/modprobe.d/{{ item }}.conf"
+    content: |
+      install {{ item }} /bin/false
+      blacklist {{ item }}
+    mode: '0644'
+  loop: ['cramfs', 'hfs', 'hfsplus', 'jffs2', 'freevxfs']

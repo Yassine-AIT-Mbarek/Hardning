@@ -1,0 +1,31 @@
+---
+- name: "4.2.1 | FIREWALL | Installer UFW"
+  apt:
+    name: ufw
+    state: present
+
+- name: "4.2.4 | FIREWALL | Configurer loopback"
+  ufw:
+    rule: allow
+    direction: in
+    interface: lo
+
+- name: "4.2.4 | FIREWALL | Deny from 127.0.0.0/8"
+  ufw:
+    rule: deny
+    direction: in
+    src: 127.0.0.0/8
+
+- name: "4.2.7 | FIREWALL | Politique par défaut = deny"
+  ufw:
+    direction: incoming
+    policy: deny
+
+- name: "4.2.7 | FIREWALL | Politique par défaut (outgoing) = allow"
+  ufw:
+    direction: outgoing
+    policy: allow
+
+- name: "4.2.3 | FIREWALL | Activer UFW"
+  ufw:
+    state: enabled

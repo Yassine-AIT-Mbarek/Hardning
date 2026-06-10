@@ -1,0 +1,7 @@
+---
+- name: "3.3.10 | NETWORK | Activer TCP SYN cookies"
+  sysctl:
+    name: net.ipv4.tcp_syncookies
+    value: '1'
+    state: present
+    reload: yes

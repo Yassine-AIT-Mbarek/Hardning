@@ -1,0 +1,7 @@
+---
+- name: "1.4.1 | BOOTLOADER | Protéger le bootloader (permissions)"
+  file:
+    path: /boot/grub/grub.cfg
+    owner: root
+    group: root
+    mode: '0400'

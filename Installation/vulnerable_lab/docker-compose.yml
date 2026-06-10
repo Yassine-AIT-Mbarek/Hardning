@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # Base de données vulnérable
+  db:
+    image: mariadb:10.5
+    container_name: vulnerable-db
+    environment:
+      - MYSQL_ROOT_PASSWORD=root_password
+      - MYSQL_DATABASE=yeltech_db
+      - MYSQL_USER=admin
+      - MYSQL_PASSWORD=admin_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # Application Web vulnérable à l'injection SQL
+  web-app:
+    image: python:3.9-slim
+    container_name: vulnerable-web
+    volumes:
+      - ./app:/app
+    working_dir: /app
+    command: >
+      sh -c "pip install flask mysql-connector-python && python app.py"
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db

@@ -1,0 +1,8 @@
+---
+- name: "1.1.2.1.2-4 | FILESYSTEM | Configurer /tmp avec nodev, nosuid, noexec"
+  mount:
+    path: /tmp
+    src: tmpfs
+    fstype: tmpfs
+    opts: nodev,nosuid,noexec
+    state: present

@@ -1,0 +1,19 @@
+---
+# Default variables for OPNsense hardening
+
+# System
+opnsense_hostname: "fw-secure"
+opnsense_domain: "localdomain"
+opnsense_timezone: "UTC"
+opnsense_dns_servers:
+  - "1.1.1.1"
+  - "8.8.8.8"
+
+# SSH Banner & MOTD
+opnsense_ssh_banner_text: "WARNING: Authorized access only. All activity is monitored."
+opnsense_motd_text: "Welcome to the secure OPNsense Firewall."
+
+# Logging
+opnsense_remote_syslog_server: "10.129.211.50"
+opnsense_remote_syslog_port: "514"
+opnsense_backup_count: "5"

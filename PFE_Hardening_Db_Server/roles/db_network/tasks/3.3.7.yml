@@ -1,0 +1,18 @@
+---
+# CIS 3.3.7 - Activer le Reverse Path Filtering
+# Protège contre les attaques IP spoofing ciblant la DB
+- name: "3.3.7 | DB_NETWORK | Activer Reverse Path Filtering (all)"
+  sysctl:
+    name: net.ipv4.conf.all.rp_filter
+    value: '1'
+    state: present
+    reload: yes
+    sysctl_file: /etc/sysctl.d/99-db-network.conf
+
+- name: "3.3.7 | DB_NETWORK | Activer Reverse Path Filtering (default)"
+  sysctl:
+    name: net.ipv4.conf.default.rp_filter
+    value: '1'
+    state: present
+    reload: yes
+    sysctl_file: /etc/sysctl.d/99-db-network.conf

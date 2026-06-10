@@ -1,0 +1,6 @@
+---
+- name: "2.4.1.1 | SERVICES | Activer et démarrer cron"
+  service:
+    name: cron
+    enabled: yes
+    state: started

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeltech — Documentation de Conformité Hardening Web</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --secondary: #6366f1;
+            --accent: #f43f5e;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 20% 30%, rgba(14, 165, 233, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 70%, rgba(99, 102, 241, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 10;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .company-badge {
+            display: inline-block;
+            background: rgba(14, 165, 233, 0.2);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 4px 16px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: -40px auto 60px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 20;
+        }
+
+        .nav-summary {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+            border: 1px solid var(--border);
+        }
+
+        .nav-summary h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .section {
+            background: var(--surface);
+            padding: 40px;
+            border-radius: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .section-header {
+            margin-bottom: 30px;
+            border-left: 5px solid var(--primary);
+            padding-left: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .benchmark-item {
+            background: var(--background);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            transition: transform 0.2s;
+        }
+
+        .benchmark-item:hover {
+            border-color: var(--primary);
+        }
+
+        .benchmark-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .benchmark-id {
+            background: var(--primary);
+            color: white;
+            font-family: 'JetBrains Mono', monospace;
+            padding: 2px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .benchmark-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-main);
+        }
+
+        .justification {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .justification-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .code-preview {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .tag-critical { background: #fee2e2; color: #dc2626; }
+        .tag-high { background: #ffedd5; color: #ea580c; }
+
+        @media print {
+            .header { padding: 40px 0; background: white; color: black; border-bottom: 2px solid var(--primary); }
+            .header h1 { -webkit-text-fill-color: black; }
+            .section { box-shadow: none; border: 1px solid #eee; break-inside: avoid; }
+            .nav-summary { display: none; }
+            .container { margin-top: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-content">
+            <span class="company-badge">Yeltech Cybersecurity</span>
+            <h1>Spécifications de Hardening Web</h1>
+            <p>Documentation technique des benchmarks CIS pour le durcissement automatisé des serveurs Web Yeltech sous Ubuntu 24.04 LTS.</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav-summary">
+            <h2><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h7"></path></svg> Sommaire Technique</h2>
+            <ul class="nav-links">
+                <li><a href="#os">OS - Sécurisation Système</a></li>
+                <li><a href="#network">Réseau & Firewall</a></li>
+                <li><a href="#access">Contrôle d'Accès</a></li>
+                <li><a href="#logging">Audit & Journalisation</a></li>
+                <li><a href="#files">Intégrité des Fichiers</a></li>
+                <li><a href="#apache">Durcissement Apache</a></li>
+            </ul>
+        </div>
+
+        <section id="os" class="section">
+            <div class="section-header">
+                <h2>1. Sécurisation du Système (OS)</h2>
+                <p>Réduction de la surface d'attaque au niveau du noyau et des services fondamentaux.</p>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-meta">
+                    <span class="benchmark-id">1.1.1.1</span>
+                    <span class="benchmark-title">Désactiver les modules de système de fichiers inutilisés</span>
+                    <span class="tag tag-high">HAUT</span>
+                </div>
+                <p>Bloque l'installation de modules tels que <code>cramfs</code>, <code>hfs</code>, <code>jffs2</code> via <code>modprobe</code>.</p>
+                <div class="justification">
+                    <div class="justification-title">Pourquoi ?</div>
+                    <p>Réduit le risque que des vulnérabilités dans ces pilotes de fichiers (souvent moins testés) soient exploitées pour monter des images malveillantes.</p>
+                </div>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-meta">
+                    <span class="benchmark-id">1.1.2.1</span>
+                    <span class="benchmark-title">Sécurisation de la partition /tmp</span>
+                    <span class="tag tag-critical">CRITIQUE</span>
+                </div>
+                <p>Application des options <code>nodev</code>, <code>nosuid</code>, <code>noexec</code>.</p>
+                <div class="justification">
+                    <div class="justification-title">Pourquoi ?</div>
+                    <p>Empêche l'exécution de binaires malveillants téléchargés dans /tmp (noexec) et interdit l'utilisation de bits SUID qui pourraient permettre une élévation de privilèges.</p>
+                </div>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-meta">
+                    <span class="benchmark-id">1.5.1</span>
+                    <span class="benchmark-title">Activation de l'ASLR</span>
+                </div>
+                <p>Configuration de <code>kernel.randomize_va_space = 2</code>.</p>
+                <div class="justification">
+                    <div class="justification-title">Pourquoi ?</div>
+                    <p>L'Address Space Layout Randomization rend imprévisible l'emplacement des données en mémoire, bloquant ainsi la majorité des attaques par dépassement de tampon (Buffer Overflow).</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="network" class="section">
+            <div class="section-header">
+                <h2>2. Sécurisation Réseau & Firewall</h2>
+                <p>Isolation du serveur et protection contre les vecteurs de propagation réseau.</p>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-meta">
+                    <span class="benchmark-id">3.3.1</span>
+                    <span class="benchmark-title">Désactiver l'IP Forwarding</span>
+                </div>
+                <p>Bloque le transfert de paquets entre interfaces réseau.</p>
+                <div class="justification">
+                    <div class="justification-title">Pourquoi ?</div>
+                    <p>Un serveur web ne doit jamais agir comme un routeur. Le désactiver empêche un attaquant d'utiliser le serveur pour rebondir vers d'autres segments du réseau Yeltech.</p>
+                </div>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-meta">
+                    <span class="benchmark-id">4.2</span>
+                    <span class="benchmark-title">Configuration UFW (Firewall)</span>
+                    <span class="tag tag-critical">CRITIQUE</span>
+                </div>
+                <p>Politique par défaut à <code>DENY</code>. Autorisation stricte HTTP/HTTPS.</p>
+                <div class="justification">
+                    <div class="justification-title">Pourquoi ?</div>
+                    <p>Le principe du moindre privilège appliqué au réseau : tout ce qui n'est pas explicitement autorisé est interdit. Réduit la visibilité des autres services ouverts par erreur.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="access" class="section">
+            <div class="section-header">
+                <h2>3. Contrôle d'Accès (CIS 5)</h2>
+                <p>Gestion stricte des identités et des protocoles de gestion à distance.</p>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-meta">
+                    <span class="benchmark-id">5.1.20</span>
+                    <span class="benchmark-title">Interdire le login ROOT via SSH</span>
+                    <span class="tag tag-high">HAUT</span>
+                </div>
+                <p>Modification de <code>PermitRootLogin no</code> dans sshd_config.</p>
+                <div class="justification">
+                    <div class="justification-title">Pourquoi ?</div>
+                    <p>Force les administrateurs Yeltech à utiliser leur propre compte nominatif, assurant la traçabilité des actions via sudo, et protège le compte root contre les attaques de force brute directes.</p>
+                </div>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-meta">
+                    <span class="benchmark-id">5.3</span>
+                    <span class="benchmark-title">Politique de mots de passe (PAM)</span>
+                </div>
+                <p>Installation de <code>libpam-pwquality</code> pour exiger robustesse et longueur.</p>
+                <div class="justification">
+                    <div class="justification-title">Pourquoi ?</div>
+                    <p>Élimine l'utilisation de mots de passe triviaux ou devinables par des outils automatisés de craquage.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="logging" class="section">
+            <div class="section-header">
+                <h2>4. Journalisation & Audit</h2>
+                <p>Capacité de détection et analyse après incident.</p>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-meta">
+                    <span class="benchmark-id">6.2.1</span>
+                    <span class="benchmark-title">Activation de Auditd</span>
+                </div>
+                <p>Journalisation des événements systèmes critiques (appels système, modif de fichiers).</p>
+                <div class="justification">
+                    <div class="justification-title">Pourquoi ?</div>
+                    <p>Permet à Yeltech de répondre à la question "qui a fait quoi et quand ?" en cas de compromission, même si les logs applicatifs sont altérés.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="#apache" class="section">
+            <div class="section-header">
+                <h2>5. Durcissement Apache (HTTPD)</h2>
+                <p>Protection de la couche application Yeltech contre les fuites d'informations.</p>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-meta">
+                    <span class="benchmark-id">SEC-01</span>
+                    <span class="benchmark-title">ServerTokens Prod & ServerSignature Off</span>
+                </div>
+                <div class="code-preview">
+                    ServerTokens Prod<br>
+                    ServerSignature Off
+                </div>
+                <div class="justification">
+                    <div class="justification-title">Pourquoi ?</div>
+                    <p>Masque la version précise d'Apache et de l'OS. Moins l'attaquant en sait sur la cible, plus il lui est difficile de choisir un exploit spécifique.</p>
+                </div>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-meta">
+                    <span class="benchmark-id">SEC-02</span>
+                    <span class="benchmark-title">Désactivation de l'indexation de répertoire</span>
+                </div>
+                <div class="code-preview">
+                    Options -Indexes
+                </div>
+                <div class="justification">
+                    <div class="justification-title">Pourquoi ?</div>
+                    <p>Empêche le listage des fichiers du serveur si aucun fichier index n'est présent, évitant la fuite de scripts ou de fichiers de configuration sensibles.</p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p>&copy; 2024 Yeltech Infrastructure. Document de conformité strictement confidentiel.</p>
+            <p style="font-size: 0.8rem; margin-top: 10px;">Généré pour le projet de durcissement automatisé — Benchmark CIS Ubuntu 24.04 v1.0.0</p>
+        </footer>
+    </div>
+
+</body>
+</html>

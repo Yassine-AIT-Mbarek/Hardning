@@ -1,0 +1,25 @@
+---
+- name: "6.2.1.1 | AUDIT | Installer auditd"
+  apt:
+    name: ['auditd', 'audispd-plugins']
+    state: present
+
+- name: "6.2.1.2 | AUDIT | Activer auditd"
+  service:
+    name: auditd
+    enabled: yes
+    state: started
+
+- name: "6.2.3.x | AUDIT | Log sudo usage"
+  lineinfile:
+    path: /etc/audit/rules.d/50-sudo.rules
+    line: '-w /var/log/sudo.log -p wa -k actions'
+    create: yes
+  notify: restart auditd
+
+- name: "6.2.3.x | AUDIT | Log accès fichiers (passwd, shadow)"
+  lineinfile:
+    path: /etc/audit/rules.d/50-identity.rules
+    line: '-w /etc/shadow -p wa -k identity'
+    create: yes
+  notify: restart auditd

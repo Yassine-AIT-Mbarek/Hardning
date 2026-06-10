@@ -1,0 +1,11 @@
+---
+- name: Hardening OPNsense Firewall (CIS Benchmark v1.0.0)
+  hosts: opnsense_firewalls
+  become: yes
+  become_method: su
+
+  roles:
+    - opnsense_system
+    - opnsense_access
+    - opnsense_network
+    - opnsense_logging

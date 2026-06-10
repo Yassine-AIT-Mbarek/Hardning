@@ -1,0 +1,13 @@
+---
+- name: "3.3.5 | NETWORK | Refuser ICMP redirects"
+  sysctl:
+    name: net.ipv4.conf.all.accept_redirects
+    value: '0'
+    state: present
+    reload: yes
+- name: "3.3.5 | NETWORK | Refuser ICMP redirects (default)"
+  sysctl:
+    name: net.ipv4.conf.default.accept_redirects
+    value: '0'
+    state: present
+    reload: yes

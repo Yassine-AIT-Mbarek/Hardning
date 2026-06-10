@@ -1,0 +1,80 @@
+# DOCUMENTATION TECHNIQUE - PROJET HARDENING ORCHESTRATOR
+
+Ce document explique l'architecture technique, le fonctionnement d'Ansible, la structure Web et les benchmarks de hardening utilisés.
+
+================================================================================
+1. ARCHITECTURE GÉNÉRALE
+================================================================================
+Le projet est un orchestrateur de sécurité divisé en deux parties majeures :
+- Backend/Automatisation : Piloté par Ansible (exécuté via WSL sur Windows).
+- Frontend/Interface : Une application web Next.js permettant de visualiser la topologie réseau et de lancer les déploiements.
+
+================================================================================
+2. COMPOSANTE ANSIBLE (Automatisation)
+================================================================================
+
+Comment ça marche ?
+Ansible est un outil d'automatisation "agentless" (sans agent). Il se connecte aux serveurs via SSH, exécute les commandes de sécurité, puis se déconnecte.
+
+Structure d'un dossier de Hardening (ex: PFE_Hardening_Db_Server) :
+- site.yml : Le "Playbook" principal. C'est le point d'entrée qui définit quel rôle appliquer à quel groupe de serveurs.
+- inventory.ini : Fichier généré dynamiquement par le web. Il contient les IPs des serveurs, les utilisateurs SSH et les mots de passe (chiffrés en DB, déchiffrés au runtime).
+- group_vars/all.yml : Contient les variables globales (ex: bannières SSH, serveurs DNS, fuseau horaire).
+- roles/ : Contient la logique métier divisée par catégories :
+    - tasks/main.yml : La liste des commandes Ansible à exécuter.
+    - handlers/main.yml : Actions déclenchées uniquement si un changement a lieu (ex: redémarrer SSH après avoir changé la bannière).
+
+Commandes utiles (en ligne de commande WSL) :
+- Lancer un hardening manuellement : 
+  ansible-playbook -i inventory.ini site.yml
+- Vérifier la syntaxe :
+  ansible-playbook -i inventory.ini site.yml --syntax-check
+
+================================================================================
+3. COMPOSANTE WEB (Interface Next.js)
+================================================================================
+
+Architecture :
+- src/app/page.tsx : Interface principale utilisant React Flow pour dessiner la topologie réseau (noeuds et liens).
+- src/app/api/run/route.ts : Le moteur de l'application. Il :
+    1. Récupère les serveurs en base de données.
+    2. Génère le fichier inventory.ini pour Ansible.
+    3. Utilise 'spawn' pour lancer Ansible dans WSL.
+    4. "Stream" les logs en temps réel vers le navigateur.
+- src/lib/prisma.ts & crypto.ts : Gèrent la base de données SQLite et le chiffrement AES-256 des mots de passe SSH.
+
+Fonctionnement du "Live Terminal" :
+L'API utilise un ReadableStream. Au lieu d'attendre la fin du processus (qui peut durer 5 min), chaque ligne générée par Ansible est immédiatement envoyée au frontend via le flux HTTP.
+
+================================================================================
+4. DOSSIERS DE HARDENING & BENCHMARKS
+================================================================================
+
+Chaque dossier correspond à un profil de sécurité spécifique basé sur les benchmarks CIS (Center for Internet Security).
+
+1. PFE_Hardening_Db_Server (PostgreSQL/SQL)
+   - Pourquoi ? Les bases de données sont les cibles prioritaires. 
+   - Actions : Chiffrement des connexions, restriction des IPs autorisées, suppression des comptes par défaut, audit des logs.
+
+2. PFE_Hardening_Server_Web (Apache/Nginx)
+   - Pourquoi ? Ce sont les serveurs exposés sur Internet.
+   - Actions : Désactivation des modules inutiles, masquage des versions logicielles (Server Tokens), protection contre le directory listing.
+
+3. PFE_Hardening_OPNsense (Firewall)
+   - Pourquoi ? C'est la barrière périmétrique du réseau.
+   - Benchmark CIS OPNsense v1.0.0 :
+        - SSH Banner/MOTD : Avertissement légal pour les intrus.
+        - DNSSEC : Protection contre l'empoisonnement DNS.
+        - HTTPS WebGUI : Empêche l'interception du mot de passe admin sur le réseau local.
+        - Any-Any Prohibited : Interdiction des règles trop permissives qui laissent tout passer.
+
+================================================================================
+5. FLUX D'EXÉCUTION TECHNIQUE
+================================================================================
+1. L'utilisateur clique sur "Global RUN".
+2. Le Web envoie une requête POST à /api/run.
+3. Le Backend extrait les IPs et Passwords de SQLite.
+4. Le Backend crée un fichier 'inventory.ini' temporaire.
+5. Le Backend lance : wsl -e bash -c "ansible-playbook ..."
+6. Les logs Ansible sont envoyés via TextDecoder au terminal de l'interface.
+7. Une fois terminé, le fichier inventory est nettoyé (effacement des mots de passe).

@@ -1,0 +1,34 @@
+---
+# CIS 3.3.5 - Désactiver l'acceptation des ICMP redirects
+# Empêche les attaques de redirection de route (man-in-the-middle)
+- name: "3.3.5 | DB_NETWORK | Désactiver ICMP redirects (all)"
+  sysctl:
+    name: net.ipv4.conf.all.accept_redirects
+    value: '0'
+    state: present
+    reload: yes
+    sysctl_file: /etc/sysctl.d/99-db-network.conf
+
+- name: "3.3.5 | DB_NETWORK | Désactiver ICMP redirects (default)"
+  sysctl:
+    name: net.ipv4.conf.default.accept_redirects
+    value: '0'
+    state: present
+    reload: yes
+    sysctl_file: /etc/sysctl.d/99-db-network.conf
+
+- name: "3.3.5 | DB_NETWORK | Désactiver ICMP secure redirects (all)"
+  sysctl:
+    name: net.ipv4.conf.all.secure_redirects
+    value: '0'
+    state: present
+    reload: yes
+    sysctl_file: /etc/sysctl.d/99-db-network.conf
+
+- name: "3.3.5 | DB_NETWORK | Désactiver envoi ICMP redirects"
+  sysctl:
+    name: net.ipv4.conf.all.send_redirects
+    value: '0'
+    state: present
+    reload: yes
+    sysctl_file: /etc/sysctl.d/99-db-network.conf

@@ -1,0 +1,31 @@
+---
+# CIS 5.4 - Comptes système et DB sans accès shell
+
+- name: "5.4.2.1 | ACCTS | Vérifier que root est seul avec UID 0"
+  shell: >
+    awk -F: '($3 == "0") { print $1 }' /etc/passwd
+  register: uid_zero
+  changed_when: false
+  failed_when: uid_zero.stdout | trim != 'root'
+
+- name: "5.4.2.7 | ACCTS | Lister comptes système avec shell inapproprié"
+  shell: >
+    awk -F: '($3 < 1000 && $1 != "root" && $7 != "/usr/sbin/nologin" && $7 != "/bin/false") { print $1 }' /etc/passwd
+  register: sys_shells
+  changed_when: false
+
+- name: "5.4.2.7 | ACCTS | Afficher résultat audit comptes système"
+  debug:
+    msg: "Comptes système avec shell: {{ sys_shells.stdout_lines }}"
+
+- name: "5.4 | ACCTS | S'assurer que le compte postgres n'a pas de shell interactif"
+  user:
+    name: postgres
+    shell: /usr/sbin/nologin
+  ignore_errors: true
+
+- name: "5.4 | ACCTS | Verrouiller le compte postgres (accès via sudo uniquement)"
+  user:
+    name: postgres
+    password_lock: yes
+  ignore_errors: true

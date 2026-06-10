@@ -1,0 +1,7 @@
+---
+- name: "1.6.3 | BANNER | Configurer /etc/issue.net"
+  copy:
+    dest: /etc/issue.net
+    content: "Systeme securise - Acces autorise uniquement.
+"
+    mode: '0644'

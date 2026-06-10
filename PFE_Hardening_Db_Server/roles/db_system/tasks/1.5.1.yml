@@ -1,0 +1,10 @@
+---
+# CIS 1.5.1 - Activer ASLR (Address Space Layout Randomization)
+# Protection contre les exploits mémoire ciblant le processus DB
+- name: "1.5.1 | DB_SYSTEM | Activer ASLR via sysctl"
+  sysctl:
+    name: kernel.randomize_va_space
+    value: '2'
+    state: present
+    reload: yes
+    sysctl_file: /etc/sysctl.d/99-db-hardening.conf

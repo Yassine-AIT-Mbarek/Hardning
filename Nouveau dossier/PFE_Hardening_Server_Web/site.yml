@@ -1,0 +1,11 @@
+---
+- name: "Hardening IT Infrastructure - PFE"
+  hosts: all
+  become: yes
+  roles:
+    - system_os
+    - network
+    - access_control
+    - logging_audit
+    - file_permissions
+    - app_apache

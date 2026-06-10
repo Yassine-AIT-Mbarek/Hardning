@@ -1,0 +1,62 @@
+---
+# CIS 6.2 - Auditd : Surveillance spécifique serveur PostgreSQL
+# Traçabilité complète des accès DB, fichiers de données, commandes sudo
+
+- name: "6.2.1.1 | AUDIT | Installer auditd"
+  apt:
+    name:
+      - auditd
+      - audispd-plugins
+    state: present
+
+- name: "6.2.1.2 | AUDIT | Activer et démarrer auditd"
+  service:
+    name: auditd
+    enabled: yes
+    state: started
+
+- name: "6.2.3 | AUDIT | Règle : Surveiller accès fichiers données PostgreSQL"
+  lineinfile:
+    path: /etc/audit/rules.d/50-postgresql.rules
+    line: '-w /var/lib/postgresql -p rwxa -k db_data_access'
+    create: yes
+  notify: restart auditd
+
+- name: "6.2.3 | AUDIT | Règle : Surveiller configuration PostgreSQL"
+  lineinfile:
+    path: /etc/audit/rules.d/50-postgresql.rules
+    line: '-w /etc/postgresql -p rwxa -k db_config_change'
+    create: yes
+  notify: restart auditd
+
+- name: "6.2.3 | AUDIT | Règle : Surveiller les commandes sudo"
+  lineinfile:
+    path: /etc/audit/rules.d/50-sudo.rules
+    line: '-w /var/log/sudo.log -p wa -k sudo_actions'
+    create: yes
+  notify: restart auditd
+
+- name: "6.2.3 | AUDIT | Règle : Surveiller modifications /etc/passwd et /etc/shadow"
+  lineinfile:
+    path: /etc/audit/rules.d/50-identity.rules
+    line: "{{ item }}"
+    create: yes
+  loop:
+    - '-w /etc/passwd -p wa -k identity'
+    - '-w /etc/shadow -p wa -k identity'
+    - '-w /etc/group -p wa -k identity'
+  notify: restart auditd
+
+- name: "6.2.3 | AUDIT | Règle : Tracer l'exécution de binaires PostgreSQL"
+  lineinfile:
+    path: /etc/audit/rules.d/50-postgresql.rules
+    line: '-a always,exit -F path=/usr/bin/psql -F perm=x -k db_psql_exec'
+    create: yes
+  notify: restart auditd
+
+- name: "6.2.3 | AUDIT | Règle : Tracer les changements de pg_hba.conf"
+  lineinfile:
+    path: /etc/audit/rules.d/50-postgresql.rules
+    line: '-w /etc/postgresql -p wa -k pg_hba_change'
+    create: yes
+  notify: restart auditd

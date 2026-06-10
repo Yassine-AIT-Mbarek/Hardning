@@ -1,0 +1,16 @@
+---
+# CIS 1.4.1 - Protéger le bootloader GRUB
+# Empêche la modification du démarrage sans mot de passe
+- name: "1.4.1 | DB_SYSTEM | Restreindre les permissions du fichier grub.cfg"
+  file:
+    path: /boot/grub/grub.cfg
+    owner: root
+    group: root
+    mode: '0400'
+  ignore_errors: true
+
+- name: "1.4.1 | DB_SYSTEM | Vérifier propriétaire grub.cfg"
+  shell: stat -c "%U %G %a" /boot/grub/grub.cfg
+  register: grub_stat
+  changed_when: false
+  ignore_errors: true

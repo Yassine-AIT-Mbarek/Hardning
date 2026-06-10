@@ -1,0 +1,156 @@
+---
+# Rôle : db_backup - Sauvegardes automatiques chiffrées PostgreSQL 🔥
+# CIS 2.4.1.1 (cron actif) → utilisé pour backups automatiques
+# Backups chiffrés via GPG, stockage sécurisé, test de restauration
+
+# ─── Variables de configuration ──────────────────────────────────────────────
+# backup_dir: /var/backups/postgresql         → Répertoire local de backup
+# backup_remote_dir: /mnt/backup-offsite      → Stockage distant (NFS/SCP)
+# backup_retention_days: 7                    → Rétention en jours
+# backup_db_name: all                         → Base(s) à sauvegarder
+# backup_gpg_passphrase: "CHANGE_ME"         → Passphrase chiffrement GPG
+
+# ─── Prérequis ───────────────────────────────────────────────────────────────
+
+- name: "BACKUP | Installer les outils de backup"
+  apt:
+    name:
+      - gnupg
+      - rsync
+      - pv
+    state: present
+
+- name: "BACKUP | Créer le répertoire de sauvegarde local"
+  file:
+    path: "{{ backup_dir | default('/var/backups/postgresql') }}"
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: '0700'
+
+- name: "BACKUP | Créer le sous-répertoire logs backup"
+  file:
+    path: "{{ backup_dir | default('/var/backups/postgresql') }}/logs"
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: '0700'
+
+# ─── Script de backup chiffré ────────────────────────────────────────────────
+
+- name: "BACKUP | Créer le script de sauvegarde PostgreSQL chiffrée"
+  copy:
+    dest: /usr/local/bin/pg_backup_encrypted.sh
+    owner: root
+    group: root
+    mode: '0750'
+    content: |
+      #!/bin/bash
+      # pg_backup_encrypted.sh - Sauvegarde chiffrée PostgreSQL
+      # Généré par Ansible - Ne pas modifier manuellement
+
+      set -euo pipefail
+
+      # ── Configuration ──
+      BACKUP_DIR="{{ backup_dir | default('/var/backups/postgresql') }}"
+      RETENTION_DAYS="{{ backup_retention_days | default('7') }}"
+      TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+      LOGFILE="$BACKUP_DIR/logs/backup_$TIMESTAMP.log"
+      DB_NAME="{{ backup_db_name | default('--all') }}"
+      GPG_PASSPHRASE="{{ backup_gpg_passphrase | default('CHANGE_ME_BEFORE_USE') }}"
+
+      log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOGFILE"; }
+
+      log "=== DEBUT SAUVEGARDE POSTGRESQL ==="
+      log "Timestamp: $TIMESTAMP"
+
+      # ── Sauvegarde ──
+      if [ "$DB_NAME" = "--all" ]; then
+        DUMP_FILE="$BACKUP_DIR/pg_all_$TIMESTAMP.sql"
+        log "Sauvegarde de toutes les bases..."
+        sudo -u postgres pg_dumpall > "$DUMP_FILE"
+      else
+        DUMP_FILE="$BACKUP_DIR/pg_${DB_NAME}_$TIMESTAMP.sql"
+        log "Sauvegarde de la base: $DB_NAME"
+        sudo -u postgres pg_dump "$DB_NAME" > "$DUMP_FILE"
+      fi
+
+      # ── Chiffrement GPG ──
+      log "Chiffrement du backup..."
+      echo "$GPG_PASSPHRASE" | gpg --batch --yes --passphrase-fd 0 \
+        --symmetric --cipher-algo AES256 \
+        --output "${DUMP_FILE}.gpg" "$DUMP_FILE"
+
+      # ── Supprimer dump non chiffré ──
+      rm -f "$DUMP_FILE"
+      log "Dump non chiffré supprimé."
+
+      # ── Permissions strictes ──
+      chmod 600 "${DUMP_FILE}.gpg"
+      chown postgres:postgres "${DUMP_FILE}.gpg"
+
+      # ── Nettoyage anciens backups ──
+      log "Nettoyage des backups > $RETENTION_DAYS jours..."
+      find "$BACKUP_DIR" -name "*.gpg" -mtime +"$RETENTION_DAYS" -delete
+      find "$BACKUP_DIR/logs" -name "*.log" -mtime +"$RETENTION_DAYS" -delete
+
+      log "=== SAUVEGARDE TERMINEE : ${DUMP_FILE}.gpg ==="
+      exit 0
+
+- name: "BACKUP | Créer le script de test de restauration"
+  copy:
+    dest: /usr/local/bin/pg_restore_test.sh
+    owner: root
+    group: root
+    mode: '0750'
+    content: |
+      #!/bin/bash
+      # pg_restore_test.sh - Test de restauration du dernier backup
+      set -euo pipefail
+
+      BACKUP_DIR="{{ backup_dir | default('/var/backups/postgresql') }}"
+      GPG_PASSPHRASE="{{ backup_gpg_passphrase | default('CHANGE_ME_BEFORE_USE') }}"
+      TEST_DB="restore_test_$(date +%s)"
+
+      # Dernier backup
+      LAST_BACKUP=$(ls -t "$BACKUP_DIR"/*.gpg 2>/dev/null | head -1)
+      if [ -z "$LAST_BACKUP" ]; then
+        echo "ERREUR: Aucun backup trouvé dans $BACKUP_DIR"
+        exit 1
+      fi
+
+      echo "Test restauration de: $LAST_BACKUP"
+
+      # Déchiffrer
+      TEMP_SQL="/tmp/${TEST_DB}.sql"
+      echo "$GPG_PASSPHRASE" | gpg --batch --passphrase-fd 0 \
+        --decrypt "$LAST_BACKUP" > "$TEMP_SQL"
+
+      # Créer base de test et restaurer
+      sudo -u postgres psql -c "CREATE DATABASE $TEST_DB;"
+      sudo -u postgres psql -d "$TEST_DB" < "$TEMP_SQL"
+
+      echo "SUCCES: Restauration validée dans la base $TEST_DB"
+
+      # Nettoyage
+      sudo -u postgres psql -c "DROP DATABASE $TEST_DB;"
+      rm -f "$TEMP_SQL"
+
+# ─── Cron jobs ────────────────────────────────────────────────────────────────
+
+- name: "BACKUP | Créer cron job backup quotidien (2h00)"
+  cron:
+    name: "PostgreSQL backup quotidien chiffré"
+    user: root
+    hour: "2"
+    minute: "0"
+    job: "/usr/local/bin/pg_backup_encrypted.sh >> /var/backups/postgresql/logs/cron.log 2>&1"
+
+- name: "BACKUP | Créer cron job test de restauration hebdomadaire (dimanche 3h00)"
+  cron:
+    name: "PostgreSQL test restauration hebdomadaire"
+    user: root
+    weekday: "0"
+    hour: "3"
+    minute: "0"
+    job: "/usr/local/bin/pg_restore_test.sh >> /var/backups/postgresql/logs/restore_test.log 2>&1"

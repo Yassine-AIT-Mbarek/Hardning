@@ -1,0 +1,44 @@
+---
+# CIS 5.3 - PAM : Politique de mot de passe robuste
+# Les comptes admin DB doivent avoir des mots de passe forts
+
+- name: "5.3.1.3 | PAM | Installer libpam-pwquality"
+  apt:
+    name: libpam-pwquality
+    state: present
+
+- name: "5.3.3.2.2 | PAM | Longueur minimale = 14 caractères"
+  lineinfile:
+    path: /etc/security/pwquality.conf
+    regexp: '^#? ?minlen'
+    line: 'minlen = 14'
+
+- name: "5.3.3.2.3 | PAM | Exiger au moins 1 majuscule"
+  lineinfile:
+    path: /etc/security/pwquality.conf
+    regexp: '^#? ?ucredit'
+    line: 'ucredit = -1'
+
+- name: "5.3.3.2.4 | PAM | Exiger au moins 1 minuscule"
+  lineinfile:
+    path: /etc/security/pwquality.conf
+    regexp: '^#? ?lcredit'
+    line: 'lcredit = -1'
+
+- name: "5.3.3.2.5 | PAM | Exiger au moins 1 chiffre"
+  lineinfile:
+    path: /etc/security/pwquality.conf
+    regexp: '^#? ?dcredit'
+    line: 'dcredit = -1'
+
+- name: "5.3.3.2.6 | PAM | Activer vérification via dictionnaire"
+  lineinfile:
+    path: /etc/security/pwquality.conf
+    regexp: '^#? ?dictcheck'
+    line: 'dictcheck = 1'
+
+- name: "5.3.3.2.7 | PAM | Nombre de caractères différents du précédent"
+  lineinfile:
+    path: /etc/security/pwquality.conf
+    regexp: '^#? ?difok'
+    line: 'difok = 5'

@@ -1,0 +1,19 @@
+---
+- name: "5.2.1 | SUDO | Installer sudo"
+  apt:
+    name: sudo
+    state: present
+
+- name: "5.2.2 | SUDO | Forcer utilisation pty"
+  lineinfile:
+    path: /etc/sudoers
+    regexp: '^Defaults.*requiretty'
+    line: 'Defaults use_pty'
+    validate: 'visudo -cf %s'
+
+- name: "5.2.4 | SUDO | Exiger mot de passe pour sudo"
+  replace:
+    path: /etc/sudoers
+    regexp: 'NOPASSWD:'
+    replace: 'PASSWD:'
+    validate: 'visudo -cf %s'

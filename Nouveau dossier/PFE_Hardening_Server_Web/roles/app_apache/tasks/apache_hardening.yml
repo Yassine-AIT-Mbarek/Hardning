@@ -1,0 +1,47 @@
+---
+- name: "1.2.3 | APACHE | Désactiver modules inutiles"
+  apache2_module:
+    name: "{{ item }}"
+    state: absent
+  loop: ['autoindex', 'status', 'userdir', 'info']
+  notify: restart apache
+  ignore_errors: true
+
+- name: "2.2 | APACHE | Restreindre permissions /etc/apache2"
+  file:
+    path: /etc/apache2
+    owner: root
+    group: root
+    mode: '0750'
+    recurse: yes
+
+- name: "3.1 | APACHE | Désactiver directory listing"
+  lineinfile:
+    path: /etc/apache2/apache2.conf
+    regexp: 'Options.*Indexes'
+    line: '        Options -Indexes +FollowSymLinks'
+
+- name: "4.1 & 4.2 | APACHE | ServerTokens Prod et ServerSignature Off"
+  copy:
+    dest: /etc/apache2/conf-available/security.conf
+    content: |
+      ServerTokens Prod
+      ServerSignature Off
+      TraceEnable Off
+  notify: restart apache
+
+- name: "5.1 & 5.2 & 5.3 | APACHE | Activer HTTPS, SSL/TLS, Ciphers"
+  copy:
+    dest: /etc/apache2/mods-available/ssl.conf
+    content: |
+      SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1
+      SSLCipherSuite HIGH:!aNULL:!MD5:!3DES
+      SSLHonorCipherOrder on
+  notify: restart apache
+
+- name: "6.1 & 6.2 | APACHE | Logs apache permissions"
+  file:
+    path: /var/log/apache2
+    owner: root
+    group: adm
+    mode: '0750'

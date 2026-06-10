@@ -1,0 +1,18 @@
+---
+# CIS 3.3.1 - Désactiver l'IP forwarding
+# Un serveur DB ne doit jamais router des paquets
+- name: "3.3.1 | DB_NETWORK | Désactiver IP forwarding (IPv4)"
+  sysctl:
+    name: net.ipv4.ip_forward
+    value: '0'
+    state: present
+    reload: yes
+    sysctl_file: /etc/sysctl.d/99-db-network.conf
+
+- name: "3.3.1 | DB_NETWORK | Désactiver IP forwarding (IPv6)"
+  sysctl:
+    name: net.ipv6.conf.all.forwarding
+    value: '0'
+    state: present
+    reload: yes
+    sysctl_file: /etc/sysctl.d/99-db-network.conf

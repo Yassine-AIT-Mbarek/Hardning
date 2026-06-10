@@ -1,0 +1,18 @@
+---
+# CIS 1.1.1.1 - Désactiver les modules filesystem inutiles
+# Empêche le chargement de systèmes de fichiers non nécessaires sur un serveur DB
+- name: "1.1.1.1 | DB_SYSTEM | Désactiver modules filesystem inutiles"
+  copy:
+    dest: "/etc/modprobe.d/{{ item }}.conf"
+    content: |
+      install {{ item }} /bin/false
+      blacklist {{ item }}
+    mode: '0644'
+  loop:
+    - cramfs
+    - hfs
+    - hfsplus
+    - jffs2
+    - freevxfs
+    - squashfs
+    - udf

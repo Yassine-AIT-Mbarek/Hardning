@@ -1,0 +1,25 @@
+---
+# CIS 2.1.1 → 2.1.20 - Désactiver les services inutiles sur un serveur DB
+# Surface d'attaque minimale : seul PostgreSQL doit tourner
+- name: "2.1.1-2.1.20 | DB_SYSTEM | Désactiver services inutiles"
+  service:
+    name: "{{ item }}"
+    enabled: no
+    state: stopped
+  loop:
+    - vsftpd        # 2.1.1  - FTP
+    - slapd         # 2.1.4  - LDAP
+    - smbd          # 2.1.6  - Samba
+    - nmbd          # 2.1.6  - Samba NetBIOS
+    - dovecot       # 2.1.7  - IMAP/POP3
+    - bind9         # 2.1.9  - DNS
+    - isc-dhcp-server  # 2.1.10 - DHCP
+    - nfs-server    # 2.1.11 - NFS
+    - cups          # 2.1.13 - Impression
+    - rpcbind       # 2.1.14 - RPC
+    - avahi-daemon  # 2.1.15 - mDNS
+    - bluetooth     # 2.1.16 - Bluetooth
+    - iscsid        # 2.1.18 - iSCSI
+    - nginx         # Serveur web non nécessaire
+    - apache2       # Serveur web non nécessaire
+  ignore_errors: true

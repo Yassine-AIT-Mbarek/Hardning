@@ -1,0 +1,13 @@
+---
+- name: "Hardening DB Server (PostgreSQL) - PFE"
+  hosts: db_servers
+  become: yes
+  roles:
+    - db_system
+    - db_network
+    - db_access_control
+    - db_logging_audit
+    - db_data_security
+    - db_engine_hardening
+    - db_backup
+    - db_performance_security

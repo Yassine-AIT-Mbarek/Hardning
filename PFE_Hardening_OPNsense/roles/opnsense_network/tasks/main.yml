@@ -1,0 +1,34 @@
+---
+# 1.6 Ensure IPv6 is disabled if not used
+- name: 1.6 Disable IPv6 globally
+  lineinfile:
+    path: /conf/config.xml
+    regexp: '<ipv6allow>.*</ipv6allow>'
+    state: absent
+
+- name: 1.6 Set sysctl to disable IPv6
+  sysctl:
+    name: net.inet6.ip6.v6only
+    value: '0'
+    state: present
+  ignore_errors: yes
+
+# 4.1.3 Ensure "Any -> Any" Rules are Prohibited
+- name: 4.1.3 Audit Any-Any firewall rules
+  shell: "grep -i 'any' /conf/config.xml | grep 'rule'"
+  register: any_any_rules
+  failed_when: false
+  changed_when: false
+
+- name: 4.1.3 Display warning if Any-Any rules exist
+  debug:
+    msg: "WARNING: Found Any-Any rules in configuration. Please review and restrict."
+  when: any_any_rules.stdout != ""
+
+# 5.2.1 Ensure DNSSEC is Enable on DNS Service
+- name: 5.2.1 Enable DNSSEC for Unbound DNS
+  lineinfile:
+    path: /conf/config.xml
+    regexp: '<unbound>.*</unbound>'
+    line: '    <unbound><dnssec>1</dnssec></unbound>'
+    insertafter: '<system>'

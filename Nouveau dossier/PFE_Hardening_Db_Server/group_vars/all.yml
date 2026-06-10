@@ -1,0 +1,36 @@
+# ============================================================
+# PFE_Hardening_Db_Server - Variables par défaut
+# Modifier ces valeurs selon votre environnement
+# ============================================================
+
+# ── db_network ──────────────────────────────────────────────
+# IP ou réseau du serveur applicatif autorisé à accéder à PostgreSQL
+# Exemple: '192.168.1.50' ou '10.0.0.0/24'
+db_allowed_source: "127.0.0.1"
+
+# ── db_engine_hardening ─────────────────────────────────────
+# Version PostgreSQL (ex: 14, 15, 16) - auto-détectée si vide
+# pg_version: "16"
+
+# ── db_backup ───────────────────────────────────────────────
+# Répertoire de stockage des backups locaux
+backup_dir: "/var/backups/postgresql"
+
+# Base(s) à sauvegarder : "--all" pour toutes, ou nom spécifique
+backup_db_name: "--all"
+
+# Rétention des backups en jours
+backup_retention_days: "7"
+
+# IMPORTANT: Changer cette passphrase AVANT le déploiement !
+backup_gpg_passphrase: "CHANGE_ME_BEFORE_USE"
+
+# ── db_performance_security ─────────────────────────────────
+# Nombre maximum de connexions simultanées
+pg_max_connections: 100
+
+# Timeout session inactive (millisecondes) : 3600000 = 1 heure
+pg_idle_timeout: 3600000
+
+# Timeout statement (millisecondes) : 60000 = 60 secondes
+pg_statement_timeout: 60000

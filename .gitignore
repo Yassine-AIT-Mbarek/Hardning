@@ -1,0 +1,21 @@
+# Dépendances Node.js / Next.js
+orchestrator-dashboard/node_modules/
+orchestrator-dashboard/.next/
+orchestrator-dashboard/out/
+orchestrator-dashboard/build/
+
+# Bases de données locales & Secrets
+orchestrator-dashboard/dev.db
+orchestrator-dashboard/.env*
+
+# Inventaires temporaires Ansible (qui peuvent contenir des credentials)
+**/inventory.ini
+
+# Python cache & logs
+__pycache__/
+*.pyc
+*.log
+
+# Fichiers OS
+.DS_Store
+Thumbs.db

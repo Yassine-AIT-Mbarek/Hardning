@@ -1,0 +1,7 @@
+---
+- name: "1.6.1 | MOTD | Configurer le message MOTD"
+  copy:
+    dest: /etc/motd
+    content: "ACCES RESTREINT. Connexions surveillees.
+"
+    mode: '0644'

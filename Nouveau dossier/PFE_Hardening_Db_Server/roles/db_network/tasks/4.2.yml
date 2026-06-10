@@ -1,0 +1,50 @@
+---
+# CIS 4.2 - Firewall UFW pour serveur PostgreSQL
+# Politique deny-by-default, autoriser uniquement SSH (22) et PostgreSQL (5432)
+# Modifier db_allowed_source pour restreindre à l'IP du serveur applicatif
+
+- name: "4.2.1 | DB_NETWORK | Installer UFW"
+  apt:
+    name: ufw
+    state: present
+
+- name: "4.2.4 | DB_NETWORK | Autoriser loopback (entrée)"
+  ufw:
+    rule: allow
+    direction: in
+    interface: lo
+
+- name: "4.2.4 | DB_NETWORK | Refuser trafic 127.0.0.0/8 hors loopback"
+  ufw:
+    rule: deny
+    direction: in
+    src: 127.0.0.0/8
+
+- name: "4.2.6 | DB_NETWORK | Autoriser SSH (port 22) - Accès admin"
+  ufw:
+    rule: allow
+    port: '22'
+    proto: tcp
+
+- name: "4.2.6 | DB_NETWORK | Autoriser PostgreSQL (port 5432) depuis source autorisée"
+  ufw:
+    rule: allow
+    port: '5432'
+    proto: tcp
+    src: "{{ db_allowed_source | default('0.0.0.0/0') }}"
+  # NOTE: Remplacer db_allowed_source par l'IP/réseau du serveur applicatif
+  # Exemple dans inventory: db_allowed_source=192.168.1.100
+
+- name: "4.2.7 | DB_NETWORK | Politique par défaut entrante = deny"
+  ufw:
+    direction: incoming
+    policy: deny
+
+- name: "4.2.7 | DB_NETWORK | Politique par défaut sortante = allow"
+  ufw:
+    direction: outgoing
+    policy: allow
+
+- name: "4.2.3 | DB_NETWORK | Activer UFW"
+  ufw:
+    state: enabled

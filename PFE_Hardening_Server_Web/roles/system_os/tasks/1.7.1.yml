@@ -1,0 +1,12 @@
+---
+- name: "1.7.1 | PATCH | S'assurer que la bannière d'avertissement est configurée"
+  copy:
+    dest: /etc/issue
+    content: |
+      ****************************************************************
+      * ACCES RESERVE - Toute tentative de connexion non autorisee   *
+      * sur ce systeme est strictement interdite.                    *
+      ****************************************************************
+    owner: root
+    group: root
+    mode: '0644'

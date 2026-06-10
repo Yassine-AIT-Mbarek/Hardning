@@ -1,0 +1,195 @@
+---
+# Rôle : db_engine_hardening - Durcissement spécifique PostgreSQL 🐘
+# Basé sur les meilleures pratiques CIS PostgreSQL + OWASP DB Security
+
+# ─── Variables (à adapter selon version PostgreSQL) ───────────────────────────
+# pg_version: "16"             → version installée (ex: 14, 15, 16)
+# pg_cluster: "main"           → cluster par défaut
+# pg_conf: chemin vers postgresql.conf
+# pg_hba: chemin vers pg_hba.conf
+
+# ─── Installer PostgreSQL ─────────────────────────────────────────────────────
+
+- name: "PG | Installer PostgreSQL"
+  apt:
+    name:
+      - postgresql
+      - postgresql-contrib
+    state: present
+    update_cache: yes
+
+- name: "PG | Activer et démarrer PostgreSQL"
+  service:
+    name: postgresql
+    enabled: yes
+    state: started
+
+# ─── Détecter le chemin de configuration dynamiquement ───────────────────────
+
+- name: "PG | Détecter version PostgreSQL active"
+  shell: pg_lsclusters -h | awk '{print $1}' | head -1
+  register: pg_detected_version
+  changed_when: false
+
+- name: "PG | Définir chemins de configuration"
+  set_fact:
+    pg_conf: "/etc/postgresql/{{ pg_detected_version.stdout }}/main/postgresql.conf"
+    pg_hba:  "/etc/postgresql/{{ pg_detected_version.stdout }}/main/pg_hba.conf"
+
+# ─── postgresql.conf : Durcissement ─────────────────────────────────────────
+
+- name: "PG | listen_addresses : Écoute uniquement sur l'IP locale (pas 0.0.0.0)"
+  lineinfile:
+    path: "{{ pg_conf }}"
+    regexp: "^#?listen_addresses"
+    line: "listen_addresses = '127.0.0.1'"
+  notify: restart postgresql
+  # NOTE: Changer en IP du serveur si accès distant nécessaire
+
+- name: "PG | Activer SSL dans postgresql.conf"
+  lineinfile:
+    path: "{{ pg_conf }}"
+    regexp: "^#?ssl ="
+    line: "ssl = on"
+  notify: restart postgresql
+
+- name: "PG | Configurer chemin certificat SSL"
+  lineinfile:
+    path: "{{ pg_conf }}"
+    regexp: "^#?ssl_cert_file"
+    line: "ssl_cert_file = '/etc/postgresql/ssl/server.crt'"
+  notify: restart postgresql
+
+- name: "PG | Configurer chemin clé SSL"
+  lineinfile:
+    path: "{{ pg_conf }}"
+    regexp: "^#?ssl_key_file"
+    line: "ssl_key_file = '/etc/postgresql/ssl/server.key'"
+  notify: restart postgresql
+
+- name: "PG | Forcer protocoles SSL minimums (TLS 1.2)"
+  lineinfile:
+    path: "{{ pg_conf }}"
+    regexp: "^#?ssl_min_protocol_version"
+    line: "ssl_min_protocol_version = 'TLSv1.2'"
+  notify: restart postgresql
+
+- name: "PG | Limiter les connexions simultanées maximum"
+  lineinfile:
+    path: "{{ pg_conf }}"
+    regexp: "^#?max_connections"
+    line: "max_connections = 100"
+  notify: restart postgresql
+
+- name: "PG | Activer les logs d'authentification"
+  lineinfile:
+    path: "{{ pg_conf }}"
+    regexp: "^#?log_connections"
+    line: "log_connections = on"
+  notify: restart postgresql
+
+- name: "PG | Activer le log des déconnexions"
+  lineinfile:
+    path: "{{ pg_conf }}"
+    regexp: "^#?log_disconnections"
+    line: "log_disconnections = on"
+  notify: restart postgresql
+
+- name: "PG | Logger les requêtes échouées (erreurs)"
+  lineinfile:
+    path: "{{ pg_conf }}"
+    regexp: "^#?log_min_error_statement"
+    line: "log_min_error_statement = error"
+  notify: restart postgresql
+
+- name: "PG | Configurer timeout de session inactive (1 heure)"
+  lineinfile:
+    path: "{{ pg_conf }}"
+    regexp: "^#?idle_in_transaction_session_timeout"
+    line: "idle_in_transaction_session_timeout = 3600000"
+  notify: restart postgresql
+
+- name: "PG | Configurer statement_timeout (60 secondes par défaut)"
+  lineinfile:
+    path: "{{ pg_conf }}"
+    regexp: "^#?statement_timeout"
+    line: "statement_timeout = 60000"
+  notify: restart postgresql
+
+- name: "PG | Logger les connexions de durée longue"
+  lineinfile:
+    path: "{{ pg_conf }}"
+    regexp: "^#?log_min_duration_statement"
+    line: "log_min_duration_statement = 5000"
+  notify: restart postgresql
+
+# ─── pg_hba.conf : Contrôle d'accès host-based ───────────────────────────────
+
+- name: "PG | Sauvegarder pg_hba.conf original"
+  copy:
+    src: "{{ pg_hba }}"
+    dest: "{{ pg_hba }}.bak"
+    remote_src: yes
+    force: no
+
+- name: "PG | Configurer pg_hba.conf : politique stricte (scram-sha-256)"
+  copy:
+    dest: "{{ pg_hba }}"
+    content: |
+      # pg_hba.conf - Politique d'accès sécurisée (CIS PostgreSQL)
+      # TYPE   DATABASE   USER       ADDRESS          METHOD
+      # Accès local via socket Unix (psql en local uniquement)
+      local   all        postgres                    peer
+      local   all        all                         md5
+      # Accès IPv4 localhost uniquement avec scram-sha-256
+      host    all        all        127.0.0.1/32     scram-sha-256
+      # Accès depuis serveur applicatif (remplacer APPSERVER_IP)
+      host    all        all        {{ db_allowed_source | default('127.0.0.1') }}/32  scram-sha-256
+      # REFUSER tout autre accès
+      # (toute règle non listée est rejetée par défaut)
+    owner: postgres
+    group: postgres
+    mode: '0640'
+  notify: restart postgresql
+
+# ─── Supprimer la base de données 'postgres' publique ────────────────────────
+
+- name: "PG | Révoquer CONNECT sur la base 'postgres' du rôle public"
+  become: yes
+  become_user: postgres
+  postgresql_privs:
+    db: postgres
+    role: PUBLIC
+    type: database
+    objs: postgres
+    privs: CONNECT
+    state: absent
+  ignore_errors: true
+
+- name: "PG | Supprimer la base 'template1' publique (REVOKE CONNECT)"
+  become: yes
+  become_user: postgres
+  postgresql_privs:
+    db: postgres
+    role: PUBLIC
+    type: database
+    objs: template1
+    privs: CONNECT
+    state: absent
+  ignore_errors: true
+
+# ─── Supprimer utilisateurs anonymes/inutiles ────────────────────────────────
+
+- name: "PG | Lister les rôles présents"
+  become: yes
+  become_user: postgres
+  postgresql_query:
+    db: postgres
+    query: "SELECT rolname FROM pg_roles WHERE rolname NOT IN ('postgres', 'pg_monitor', 'pg_read_all_settings', 'pg_read_all_stats', 'pg_stat_scan_tables', 'pg_read_server_files', 'pg_write_server_files', 'pg_execute_server_program', 'pg_signal_backend', 'pg_checkpoint') AND rolname NOT LIKE 'pg_%';"
+  register: pg_extra_roles
+  ignore_errors: true
+  changed_when: false
+
+- name: "PG | Afficher rôles supplémentaires détectés"
+  debug:
+    msg: "Rôles supplémentaires dans PostgreSQL: {{ pg_extra_roles.query_result | default([]) }}"

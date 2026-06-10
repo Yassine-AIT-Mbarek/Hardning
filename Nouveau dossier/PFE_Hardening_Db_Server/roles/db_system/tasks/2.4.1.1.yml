@@ -1,0 +1,12 @@
+---
+# CIS 2.4.1.1 - Activer cron (utilisé pour les backups DB automatiques)
+- name: "2.4.1.1 | DB_SYSTEM | S'assurer que cron est installé"
+  apt:
+    name: cron
+    state: present
+
+- name: "2.4.1.1 | DB_SYSTEM | Activer et démarrer cron"
+  service:
+    name: cron
+    enabled: yes
+    state: started

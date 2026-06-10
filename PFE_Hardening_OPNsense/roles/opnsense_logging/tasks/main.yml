@@ -1,0 +1,9 @@
+---
+# 6.3 Ensure Remote Syslog is Configured
+- name: 6.3 Configure Remote Syslog Server
+  lineinfile:
+    path: /conf/config.xml
+    regexp: '<remoteserver>.*</remoteserver>'
+    line: '      <remoteserver>{{ opnsense_remote_syslog_server }}:{{ opnsense_remote_syslog_port }}</remoteserver>'
+    insertafter: '<syslog>'
+    create: yes

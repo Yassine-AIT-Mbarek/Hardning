@@ -1,0 +1,19 @@
+---
+# CIS 1.1.2.1.x - Sécuriser /tmp (nodev, nosuid, noexec)
+# Protège contre l'exécution de code malveillant via /tmp
+- name: "1.1.2.1 | DB_SYSTEM | Configurer /tmp dans /etc/fstab (tmpfs)"
+  mount:
+    path: /tmp
+    src: tmpfs
+    fstype: tmpfs
+    opts: defaults,nodev,nosuid,noexec
+    state: mounted
+
+- name: "1.1.2.1 | DB_SYSTEM | S'assurer que /tmp a les bonnes options de montage"
+  shell: mount | grep ' /tmp '
+  register: tmp_mount
+  changed_when: false
+  failed_when: >
+    'nodev' not in tmp_mount.stdout or
+    'nosuid' not in tmp_mount.stdout or
+    'noexec' not in tmp_mount.stdout

@@ -1,0 +1,9 @@
+---
+- name: "1.3.1.1 | SECURITY | S'assurer que AppArmor est installé"
+  apt:
+    name: ['apparmor', 'apparmor-utils']
+    state: present
+
+- name: "1.3.1.4 | SECURITY | Profils AppArmor en mode enforcing"
+  command: aa-enforce /etc/apparmor.d/*
+  ignore_errors: true

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeltech — Glossaire Technique des Fichiers Tasks</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            --primary: #3b82f6;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --bg: #f3f4f6;
+            --text: #1f2937;
+            --role-bg: #ffffff;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Lexend', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background: #111827;
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        .header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .header p { color: #9ca3af; font-size: 1.1rem; }
+
+        .container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+
+        .role-section {
+            background: var(--role-bg);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+        }
+
+        .role-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 10px;
+        }
+
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .task-card {
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s;
+        }
+
+        .task-card:hover { surface: #f3f4f6; border-color: var(--primary); }
+
+        .file-name {
+            font-family: 'JetBrains Mono', monospace;
+            background: #eef2ff;
+            color: #4338ca;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        .task-desc { font-size: 0.95rem; color: #4b5563; }
+        .task-cis { font-size: 0.8rem; font-weight: 600; color: #9ca3af; margin-top: 10px; text-transform: uppercase; }
+
+        .project-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .tag-db { background: #dcfce7; color: #166534; }
+        .tag-web { background: #dbeafe; color: #1e40af; }
+        .tag-both { background: #fef3c7; color: #92400e; }
+
+        .footer { text-align: center; padding: 40px; color: #9ca3af; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Glossaire Technique</h1>
+        <p>Description détaillée de chaque fichier de tâches (.yml) présent dans les dossiers tasks des projets Yeltech.</p>
+    </div>
+
+    <div class="container">
+
+        <!-- SYSTEM OS -->
+        <div class="role-section">
+            <div class="role-title">🖥️ Rôle : system_os / db_system</div>
+            <div class="task-grid">
+                <div class="task-card">
+                    <span class="project-tag tag-both">Commun</span><br>
+                    <span class="file-name">1.1.1.1.yml</span>
+                    <p class="task-desc">Désactive les modules de système de fichiers peu courants (Cramfs, Freevxfs, hfs, etc.) pour réduire la surface d'attaque du noyau.</p>
+                    <div class="task-cis">CIS 1.1.1.1</div>
+                </div>
+                <div class="task-card">
+                    <span class="project-tag tag-both">Commun</span><br>
+                    <span class="file-name">1.1.2.1.yml</span>
+                    <p class="task-desc">Configure et sécurise la partition /tmp avec les options nodev, nosuid et noexec.</p>
+                    <div class="task-cis">CIS 1.1.2.1</div>
+                </div>
+                <div class="task-card">
+                    <span class="project-tag tag-both">Commun</span><br>
+                    <span class="file-name">1.3.1.yml</span>
+                    <p class="task-desc">Installe et active AppArmor (Mandatory Access Control) pour restreindre les capacités des programmes.</p>
+                    <div class="task-cis">CIS 1.3.1.1</div>
+                </div>
+                <div class="task-card">
+                    <span class="project-tag tag-both">Commun</span><br>
+                    <span class="file-name">1.5.1.yml</span>
+                    <p class="task-desc">Active la randomisation de l'espace d'adressage (ASLR) pour bloquer les attaques de corruption mémoire.</p>
+                    <div class="task-cis">CIS 1.5.1</div>
+                </div>
+                <div class="task-card">
+                    <span class="project-tag tag-both">Commun</span><br>
+                    <span class="file-name">2.1.yml</span>
+                    <p class="task-desc">Arrête et désactive une liste de services inutiles comme FTP, Samba, DHCP, ou DNS si non requis.</p>
+                    <div class="task-cis">CIS 2.1.1 - 2.1.20</div>
+                </div>
+                <div class="task-card">
+                    <span class="project-tag tag-web">Web Only</span><br>
+                    <span class="file-name">1.7.1.yml</span>
+                    <p class="task-desc">Configure les bannières d'avertissement légales au message d'accueil du système (MOTD/Issue).</p>
+                    <div class="task-cis">CIS 1.7.1</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NETWORK -->
+        <div class="role-section">
+            <div class="role-title">🌐 Rôle : network / db_network</div>
+            <div class="task-grid">
+                <div class="task-card">
+                    <span class="project-tag tag-both">Commun</span><br>
+                    <span class="file-name">3.3.1.yml</span>
+                    <p class="task-desc">Désactive l'IP Forwarding pour empêcher le serveur de router du trafic entre ses interfaces.</p>
+                    <div class="task-cis">CIS 3.3.1</div>
+                </div>
+                <div class="task-card">
+                    <span class="project-tag tag-web">Web Only</span><br>
+                    <span class="file-name">3.3.10.yml</span>
+                    <p class="task-desc">Active les TCP SYN Cookies pour protéger le serveur contre les attaques de déni de service (DoS) de type SYN flood.</p>
+                    <div class="task-cis">CIS 3.3.10</div>
+                </div>
+                <div class="task-card">
+                    <span class="project-tag tag-both">Commun</span><br>
+                    <span class="file-name">4.2.yml</span>
+                    <p class="task-desc">Installe et configure UFW avec une politique "Deny" par défaut et n'ouvre que les ports strictement nécessaires.</p>
+                    <div class="task-cis">CIS 4.2</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACCESS CONTROL -->
+        <div class="role-section">
+            <div class="role-title">🔑 Rôle : access_control / db_access_control</div>
+            <div class="task-grid">
+                <div class="task-card">
+                    <span class="project-tag tag-both">Commun</span><br>
+                    <span class="file-name">5.1.yml</span>
+                    <p class="task-desc">Configuration profonde d'OpenSSH : désactive le login root, définit les ciphers forts, et règle les délais d'expiration de session.</p>
+                    <div class="task-cis">CIS 5.1</div>
+                </div>
+                <div class="task-card">
+                    <span class="project-tag tag-both">Commun</span><br>
+                    <span class="file-name">5.3.yml</span>
+                    <p class="task-desc">Installe libpam-pwquality et configure les exigences de complexité des mots de passe (longueur, caractères spéciaux).</p>
+                    <div class="task-cis">CIS 5.3</div>
+                </div>
+                <div class="task-card">
+                    <span class="project-tag tag-both">Commun</span><br>
+                    <span class="file-name">5.4.yml</span>
+                    <p class="task-desc">Audite les comptes système. S'assure que seul root a l'UID 0 et que les comptes de services n'ont pas de shell interactif.</p>
+                    <div class="task-cis">CIS 5.4</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DB SPECIFIQUE -->
+        <div class="role-section">
+            <div class="role-title">🐘 Rôles Spécifiques Base de Données</div>
+            <div class="task-grid">
+                <div class="task-card">
+                    <span class="project-tag tag-db">DB Only</span><br>
+                    <span class="file-name">postgresql.yml</span>
+                    <p class="task-desc">Durcissement du moteur PostgreSQL : SSL forcé, configuration pg_hba.conf, et réduction des privilèges publics sur les bases.</p>
+                    <div class="task-cis">Benchmark CIS DB</div>
+                </div>
+                <div class="task-card">
+                    <span class="project-tag tag-db">DB Only</span><br>
+                    <span class="file-name">db_backup.yml</span>
+                    <p class="task-desc">Script automatisé de backup chiffré par GPG et planification des tests de restauration hebdomadaires.</p>
+                    <div class="task-cis">Bonne Pratique Yeltech</div>
+                </div>
+                <div class="task-card">
+                    <span class="project-tag tag-db">DB Only</span><br>
+                    <span class="file-name">db_performance_security.yml</span>
+                    <p class="task-desc">Mise en place de fail2ban pour surveiller les échecs d'authentification PostgreSQL et limiter les connexions abusives.</p>
+                    <div class="task-cis">Protection Brute-Force</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2024 Yeltech Infrastructure - Glossaire Interne</p>
+    </div>
+
+</body>
+</html>
